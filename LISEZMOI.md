@@ -30,3 +30,15 @@ Le code est réparti en plusieurs fichiers : `index.html`, la feuille de style `
 
 - Si tu vides les données du navigateur ou désinstalles l'app, les personnages de cet appareil sont effacés : **exporte régulièrement**.
 - Les modifications faites sur un appareil n'apparaissent pas automatiquement sur l'autre : exporte / importe après chaque séance.
+
+## Synchronisation en ligne (compte e-mail + mot de passe) — branche de test
+
+Les personnages peuvent être enregistrés en ligne dans une base **Supabase** et synchronisés entre tous les appareils.
+
+- **Se connecter** : au premier lancement, l'écran de connexion s'affiche. Plus tard : **Carnet → Réglages → Compte**.
+- **Sans compte** : « Continuer sans compte » garde le fonctionnement d'avant (personnages sur l'appareil uniquement).
+- **Premier passage en ligne** : les personnages déjà enregistrés sur l'appareil sont envoyés dans le compte (rien n'est écrasé).
+- **Sécurité** : chaque compte ne voit et ne modifie que ses propres personnages (règles Row Level Security de la base).
+
+La configuration est dans `js/config.js` (adresse du projet et clé publique, faites pour être visibles dans le code).
+Pour utiliser un autre projet Supabase, il faut y créer la table `documents` (voir la migration du projet de test) et remplacer ces deux valeurs.

@@ -374,3 +374,17 @@ footer{display:none}
 }
 @media(min-width:1001px){ .show-m{display:none!important} }
 .topbar.hero{background:none;border:none;box-shadow:none;padding:0;border-radius:0}
+
+/* ===== Connexion / compte (Supabase) ===== */
+.sync{cursor:pointer}
+.auth-ov{position:fixed;inset:0;z-index:100;background:rgba(4,12,6,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.auth-box{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(135deg,#1a3d1f 0%,#123016 100%);border:2px solid var(--accent);border-radius:16px;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.auth-box h2{margin:0 0 6px;color:var(--hi);font-size:24px;letter-spacing:1px}
+.auth-p{margin:0 0 14px;color:var(--txt)}
+.auth-l{display:block;font-family:Inter,sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:10px 0 4px}
+.auth-box input{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--hi);font-size:16px}
+.auth-box input:focus{outline:none;border-color:var(--hi)}
+.auth-msg{min-height:1.4em;margin:10px 0 6px;color:var(--warn);font-family:Inter,sans-serif;font-size:14px}
+.auth-msg.ok{color:var(--mut)}
+.auth-main{width:100%;padding:10px;font-size:17px}
+.auth-alt,.auth-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
