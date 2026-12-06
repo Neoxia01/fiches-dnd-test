@@ -16,9 +16,9 @@ function syncRoster(){ ensureRoster(); const sm=summ(curId,S), i=roster.findInde
 const SPECIES=['Aasimar','Drakéide','Elfe','Gnome','Goliath','Grung','Halfelin','Humain','Nain','Orc','Tieffelin'];
 const BACKGROUNDS=['Acolyte','Artisan','Charlatan','Criminel','Ermite','Fermier','Garde','Guide','Marchand','Marin','Noble','Sage','Saltimbanque','Scribe','Soldat','Voyageur'];
 const uiOther={};
-function pickSel(attr,key,val,list,ph){
+function pickSel(attr,key,val,list,ph,lab){
   const v=String(val||''), custom=v&&!list.includes(v), other=custom||uiOther[key];
-  return `<select ${attr}="${key}" data-pick="1"><option value="" ${!v&&!other?'selected':''}>— ${ph} —</option>${list.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}<option value="__autre" ${other?'selected':''}>Autre…</option></select>${other?` <input ${attr}="${key}" type="text" value="${esc(v)}" placeholder="Saisir…" style="width:130px">`:''}`;
+  return `<select ${attr}="${key}" data-pick="1"><option value="" ${!v&&!other?'selected':''}>— ${ph} —</option>${list.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(lab?lab(x):x)}</option>`).join('')}<option value="__autre" ${other?'selected':''}>Autre…</option></select>${other?` <input ${attr}="${key}" type="text" value="${esc(v)}" placeholder="Saisir…" style="width:130px">`:''}`;
 }
 function blankChar(f){
   const c=CLASSES[f.cls], lv=Math.max(1,Math.min(20,+f.level||1)), hd=c?c.hd:8;

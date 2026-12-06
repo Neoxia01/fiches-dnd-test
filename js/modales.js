@@ -95,7 +95,7 @@ function renderModal(){
         ${M.mode==='copy'?`<div class="ed"><label>Copier <select data-mbind="from">${list.map(x=>`<option value="${esc(x.id)}" ${M.from===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Nom du nouveau <input data-mbind="name" type="text" value="${esc(M.name||'')}" placeholder="ex. Daelynn"></label></div>`
         :`<div class="ed">
           <label>Nom <input data-mbind="name" type="text" value="${esc(M.name||'')}" placeholder="Nom"></label>
-          <label>Espèce ${pickSel('data-mbind','species',M.species,SPECIES,'Choisir')}</label>
+          <label>Espèce ${pickSel('data-mbind','species',M.species,especesListe(),'Choisir',especeLabel)}</label>
           <label>Classe <select data-mbind="cls">${CLASS_NAMES.map(c=>`<option ${M.cls===c?'selected':''}>${c}</option>`).join('')}</select></label>
           <label>Sous-classe <input data-mbind="subclass" type="text" value="${esc(M.subclass||'')}" placeholder="(à partir du niv 3)"></label>
           <label>Niveau <input data-mbind="level" type="number" min="1" max="20" value="${esc(M.level||1)}"></label>

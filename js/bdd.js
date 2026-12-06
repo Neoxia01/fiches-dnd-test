@@ -123,3 +123,23 @@ function biblioDetail(e){
   if(!['sorts', 'classes', 'regles', 'equipement_babioles'].includes(c) && e.description) h += bddParas(e.description);
   return h + `<div class="muted small" style="margin-top:6px">${esc(e.source || '')}${e.nom_en ? ' · VO : ' + esc(e.nom_en) : ''}</div>`;
 }
+
+/* Espèces proposées dans la fiche : celles de la base (avec le nom anglais entre parenthèses), sinon la liste intégrée */
+function especesListe(){
+  if(!BDD.pret || !bddListe('especes').length) return SPECIES;
+  const L = [...new Set(bddListe('especes').map(e => e.nom))].sort((a, b) => a.localeCompare(b, 'fr'));
+  SPECIES.forEach(n => { if(!L.some(x => bddNorm(x) === bddNorm(n))) L.push(n); });
+  return L;
+}
+/* « Elfe (Warcraft) » + « Elf (Warcraft) » → « Elfe (Elf) · Warcraft » */
+function nomAvecVO(fr, en){
+  fr = String(fr || ''); en = String(en || '');
+  if(!en || bddNorm(en) === bddNorm(fr)) return fr;
+  const suf = /\s*\(([^()]+)\)$/, a = fr.match(suf), b = en.match(suf);
+  if(a && b && bddNorm(a[1]) === bddNorm(b[1])) return `${fr.replace(suf, '')} (${en.replace(suf, '')}) · ${a[1]}`;
+  return `${fr} (${en})`;
+}
+function especeLabel(n){
+  const e = bddListe('especes').find(x => bddNorm(x.nom) === bddNorm(n));
+  return e ? nomAvecVO(n, e.nom_en) : n;
+}
