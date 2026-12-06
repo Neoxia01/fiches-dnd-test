@@ -154,7 +154,7 @@ const A = {
   moonStep(a){ const i=+a, max=Math.max(1,m('SAG')), left=max-S.moonStepUsed; S.moonStepUsed = i<left ? S.moonStepUsed+1 : Math.max(0,S.moonStepUsed-1); commit(); },
   grimOpen(){ modal={type:'grim',lvl:0,q:''}; render(); },
   restGrim(){ restBack=clone(modal); modal={type:'grim',lvl:1,q:'',back:true}; render(); },
-  grimAdd(n){ const c=catSpell(n); if(!c||S.spells.some(s=>s.name===n)) return; S.spells.push(c); commit(`${n} ajouté${c.lvl>0?' et préparé':''}.`); },
+  grimAdd(n){ const b=BDD.pret?bddSort(n):null; const c=b?{name:b.name,en:b.en,lvl:b.lvl,cast:b.cast,range:b.range,dur:b.dur,c:b.c,r:b.r,m:b.m,always:false,prep:true,src:'',eff:b.eff}:catSpell(n); if(!c||spellOwned(c)) return; S.spells.push(c); commit(`${n} ajouté${c.lvl>0?' et préparé':''}.`); },
   grimDel(n){ const i=S.spells.findIndex(s=>s.name===n&&!s.always); if(i<0) return; S.spells.splice(i,1); commit(`${n} retiré.`); },
   beastsOpen(){ modal={type:'beasts',q:'',all:''}; render(); },
   beastAdd(n){ if(S.forms.some(f=>f.ref===n)) return; S.forms.push({ref:n,notes:''}); commit(`${n} ajouté à tes formes connues${S.forms.length>formsMax()?' — tu dépasses la limite, oublies-en une':''}.`); },
@@ -171,6 +171,10 @@ const A = {
   addNote(){ const d=new Date(); S.notes.unshift({date:d.toLocaleDateString('fr-FR'),title:'',body:''}); commit(); },
   lvlOpen(){ if(S.level>=20) return; modal={type:'lvl',hpMode:'avg',roll:0,manual:hitDie()/2+1,asi:'p2',a:'SAG',b:'CON',feat:'',featDesc:'',fury:''}; render(); },
   hpMode(a){ modal.hpMode=a; if(a==='roll'&&!modal.roll) modal.roll=r(hitDie()); render(); },
+  biblioCat(a){ biblio.cat=a; biblio.lim=40; biblio.niv=''; render(); },
+  biblioNiv(a){ biblio.niv=a; biblio.lim=40; render(); },
+  biblioPlus(){ biblio.lim+=60; render(); },
+  bddMaj(){ toast('Mise à jour de la base de règles…'); bddSync(true).then(ok=>toast(ok?`Base de règles à jour (${Object.values(BDD.cats).reduce((n,l)=>n+l.length,0)} entrées).`:BDD.erreur?'Échec : '+BDD.erreur:'Base déjà à jour.')); render(); },
   mset(a){ const [k,v]=a.split(':'); modal[k]=v; render(); },
   lvlApply(){
     const n=S.level+1;

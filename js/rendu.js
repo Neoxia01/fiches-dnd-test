@@ -70,7 +70,7 @@ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.2-3.5 3.6-5 6.5-5s5.3 1
 };
 const ic=(n,sz=18,cls='')=>`<svg class="ic ${cls}" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]||''}</svg>`;
 const SECTIONS=[['combat','Combat','sword'],['sorts','Sorts','spark'],['perso','Personnage','user'],['sac','Sac','bag'],['carnet','Carnet','book']];
-const SUBS={combat:[['main','Combat'],['forme','Forme sauvage'],['familier','Familier']],perso:[['stats','Caractéristiques'],['traits','Aptitudes & traits'],['niveau','Niveau & XP']],carnet:[['journal','Journal'],['notes','Notes'],['reglages','Réglages']]};
+const SUBS={combat:[['main','Combat'],['forme','Forme sauvage'],['familier','Familier']],perso:[['stats','Caractéristiques'],['traits','Aptitudes & traits'],['niveau','Niveau & XP']],carnet:[['journal','Journal'],['biblio','Bibliothèque'],['notes','Notes'],['reglages','Réglages']]};
 let sub={combat:'main',perso:'stats',carnet:'journal'};
 const OLDTAB={antwan:['perso'],stats:['perso','stats'],traits:['perso','traits'],wild:['combat','forme'],fam:['combat','familier'],inv:['sac'],journal:['carnet','journal'],notes:['carnet','notes'],opts:['carnet','reglages']};
 function resolveTab(t){ if(OLDTAB[t]){ const [a,b]=OLDTAB[t]; if(b) sub[a]=b; return a; } return SECTIONS.some(x=>x[0]===t)?t:'combat'; }
@@ -316,7 +316,7 @@ function body(){
   if(tab==='sorts') return tSpells();
   if(tab==='perso') return subNav()+(sb==='traits'?tTraits():sb==='niveau'?levelSection():tStats());
   if(tab==='sac') return tInv();
-  if(tab==='carnet') return subNav()+(sb==='notes'?tNotes():sb==='reglages'?tOpts():tJournal());
+  if(tab==='carnet') return subNav()+(sb==='notes'?tNotes():sb==='reglages'?tOpts():sb==='biblio'?tBiblio():tJournal());
   return combatDash();
 }
 
@@ -430,8 +430,8 @@ function tSpells(){
   </div>
   ${prepCount>prepMax?`<div class="warnbox">Tu as ${prepCount} sorts préparés pour ${prepMax} autorisés au niveau ${S.level}. Décoche-en ${prepCount-prepMax} (rond vert à gauche). Les sorts dorés sont toujours préparés et ne comptent pas.</div>`:''}
   </div>
-  <div class="row" style="margin-bottom:12px">${isDruid()?`<button class="btn pri" data-act="grimOpen">${ic('book',16)}Liste du druide</button>`:''}${editing||!isDruid()?'<button class="btn" data-act="addSpell">+ Ajouter un sort</button>':''}</div>
-  ${!isDruid()&&CL()&&CL().cast?`<div class="small muted" style="margin:-4px 0 12px">La liste de sorts intégrée n'existe que pour le druide : ajoute tes sorts de ${esc(S.cls)} avec « Ajouter un sort », puis complète-les en mode Modifier.</div>`:''}
+  <div class="row" style="margin-bottom:12px">${BDD.pret||isDruid()?`<button class="btn pri" data-act="grimOpen">${ic('book',16)}${BDD.pret&&CL()&&CL().cast?'Sorts de '+esc(clsKey()):BDD.pret?'Tous les sorts':'Liste du druide'}</button>`:''}${editing||!(BDD.pret||isDruid())?'<button class="btn" data-act="addSpell">+ Sort personnalisé</button>':''}</div>
+  ${!BDD.pret&&!isDruid()&&CL()&&CL().cast?`<div class="small muted" style="margin:-4px 0 12px">${typeof sbUser!=='undefined'&&sbUser?'Chargement de la liste des sorts…':`Connecte-toi (Carnet → Réglages) pour avoir la liste complète des sorts de ${esc(S.cls)}. En attendant, ajoute-les avec « Sort personnalisé ».`}</div>`:''}
   ${CL()&&!CL().cast?`<div class="card"><div class="muted">Un ${esc(S.cls)} ne lance pas de sorts (sauf sous-classe ou don). Tu peux quand même en ajouter.</div></div>`:''}
   ${S.shape&&S.level<18?`<div class="warnbox" style="margin-bottom:12px">🐾 Sous Forme sauvage : seuls tes sorts du Cercle de la Lune peuvent être lancés.</div>`:''}`;
   for(let L=0;L<=maxLvl;L++){
@@ -442,6 +442,9 @@ function tSpells(){
   html+=`<div class="warnbox">⚠️ Une seule concentration à la fois : lancer un nouveau sort de concentration met fin au précédent. ● doré = toujours préparé · ● vert = préparé (compte dans la limite).</div>`;
   return html;
 }
+/* Effet d'un sort : texte court affiché, description longue repliable */
+function effHTML(t){ t=String(t==null?'':t); if(t.length<=280) return `<div class="eff" style="white-space:pre-line">${esc(t)}</div>`;
+  const cut=Math.max(120,t.lastIndexOf(' ',200)); return `<div class="eff">${esc(t.slice(0,cut))}…</div><details class="effmore"><summary>Lire la description complète</summary><div class="eff" style="white-space:pre-line">${esc(t)}</div></details>`; }
 function spellRow(s,i){
   const tags=`${s.c?'<span class="tag c">C</span>':''}${s.r?'<span class="tag r">R</span>':''}${s.m?'<span class="tag m">M</span>':''}${s.src?`<span class="tag src">${esc(s.src)}</span>`:''}`;
   const lvl=+s.lvl||0;
@@ -451,7 +454,7 @@ function spellRow(s,i){
     <div class="main">
       <div class="nm"><button class="eqbtn ${s.fav?'on':''}" data-act="favT" data-arg="${i}" title="${s.fav?'Retirer des favoris (écran Combat)':'Ajouter aux favoris (écran Combat)'}" aria-label="Favori" style="font-size:16px;vertical-align:-1px;margin-right:4px">${s.fav?'★':'☆'}</button>${esc(s.name)}${s.en?` <span class="muted small" style="font-weight:400">(${esc(s.en)})</span>`:''}${tags}</div>
       <div class="meta">${esc(s.cast)} · ${esc(s.range)} · ${esc(s.dur)}</div>
-      <div class="eff">${esc(s.eff)}</div>
+      ${effHTML(s.eff)}
       ${editing?`<div class="ed">
         <label>Nom ${I(`spells.${i}.name`)}</label><label>Niveau ${I(`spells.${i}.lvl`,{num:1})}</label>
         <label>Incantation ${I(`spells.${i}.cast`)}</label><label>Portée ${I(`spells.${i}.range`)}</label><label>Durée ${I(`spells.${i}.dur`)}</label>
@@ -705,6 +708,26 @@ function tInv(){
   </div>`;
 }
 
+/* Bibliothèque : toute la base de règles, consultable et cherchable */
+let biblio={cat:'sorts',q:'',lim:40,niv:''};
+function tBiblio(){
+  if(!BDD.pret) return `<div class="card"><h3>📚 Bibliothèque</h3><div class="muted">${typeof sbUser!=='undefined'&&sbUser?(BDD.charge?'Téléchargement de la base de règles…':'La base de règles n\'est pas encore chargée.')+' <button class="btn sm" data-act="bddMaj">Télécharger</button>':'Connecte-toi à ton compte (Carnet → Réglages) pour télécharger la base de règles. Elle restera ensuite disponible hors ligne sur cet appareil.'}${BDD.erreur?`<div class="warnbox">${esc(BDD.erreur)}</div>`:''}</div></div>`;
+  const q=bddNorm(biblio.q);
+  let L=q? BIBLIO_CATS.flatMap(([c])=>biblioEntrees(c)) : biblioEntrees(biblio.cat);
+  if(q) L=L.filter(e=>bddNorm(bddNom(e)).includes(q)||bddNorm(e.nom_en).includes(q)||(e.autres_noms||[]).some(n=>bddNorm(n).includes(q)));
+  if(!q&&biblio.cat==='sorts'&&biblio.niv!=='') L=L.filter(e=>String(+e.niveau||0)===biblio.niv);
+  if(q) L.sort((a,b)=>(bddNorm(bddNom(a)).startsWith(q)?0:1)-(bddNorm(bddNom(b)).startsWith(q)?0:1)||String(bddNom(a)).localeCompare(bddNom(b),'fr'));
+  else if(biblio.cat!=='sorts') L.sort((a,b)=>String(bddNom(a)).localeCompare(bddNom(b),'fr'));
+  else L.sort((a,b)=>(+a.niveau||0)-(+b.niveau||0)||String(a.nom).localeCompare(b.nom,'fr'));
+  const n=L.length, shown=L.slice(0,biblio.lim), catLib=c=>(BIBLIO_CATS.find(x=>x[0]===c||c.startsWith(x[0]+'_'))||[,''])[1];
+  return `<div class="card"><h3>📚 Bibliothèque <span class="r muted small">${BDD.maj?'mise à jour le '+new Date(BDD.maj).toLocaleDateString('fr-FR'):''}</span></h3>
+    <input data-bq type="text" placeholder="Chercher dans toute la base (français ou anglais)…" value="${esc(biblio.q)}" style="width:100%">
+    ${q?'':`<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${BIBLIO_CATS.filter(([c])=>biblioEntrees(c).length).map(([c,l])=>`<button class="btn sm ${biblio.cat===c?'on':''}" data-act="biblioCat" data-arg="${c}">${l} <span class="muted">${biblioEntrees(c).length}</span></button>`).join('')}</div>`}
+    ${!q&&biblio.cat==='sorts'?`<div class="tabs" style="margin-top:8px">${['',0,1,2,3,4,5,6,7,8,9].map(l=>`<button class="${biblio.niv===String(l)?'act':''}" data-act="biblioNiv" data-arg="${l}">${l===''?'Tous':l===0?'Mineurs':'Niv '+l}</button>`).join('')}</div>`:''}
+    <div class="muted small" style="margin-top:8px">${n} résultat${n>1?'s':''}</div></div>
+  ${shown.map(e=>`<details class="card biblio-e"><summary><b>${esc(bddNom(e))}</b>${q?` <span class="tag src">${esc(catLib(e._cat))}</span>`:''}<div class="muted small">${esc(biblioSousTitre(e))}</div></summary><div class="biblio-d">${biblioDetail(e)}</div></details>`).join('')}
+  ${n>shown.length?`<div class="row" style="justify-content:center"><button class="btn" data-act="biblioPlus">Afficher plus (${n-shown.length} restants)</button></div>`:''}`;
+}
 function tNotes(){
   return `<div class="card"><h3>Notes de session <button class="btn sm pri" data-act="addNote">+ Nouvelle note</button></h3>
   ${S.notes.length?'':'<div class="muted">Aucune note. Ajoute PNJ, quêtes, indices, butin…</div>'}
@@ -720,7 +743,9 @@ function tOpts(){
     <div class="li"><span>État</span><span class="sync ${STANDALONE&&status==='offline'?'online':status}"><i></i> ${statusText()}</span></div>
     ${typeof SB!=='undefined'&&SB?(sbUser?`<div class="li"><span>Compte</span><span>👤 ${esc(sbUser.email||'Mon compte')}</span></div>
     <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn sm danger" data-auth="logout">${logoutArmed?'Confirmer la déconnexion ?':'Se déconnecter'}</button></div>`:`<div class="li"><span>Compte</span><button class="btn sm pri" data-auth="login">Se connecter / créer un compte</button></div>`)+`
-    <div class="small muted" style="margin-top:6px">${sbUser?'Tes personnages sont enregistrés en ligne et synchronisés entre tes appareils.':'Connecte-toi pour retrouver tes personnages sur ton téléphone et ton PC.'}</div>`:''}
+    <div class="small muted" style="margin-top:6px">${sbUser?'Tes personnages sont enregistrés en ligne et synchronisés entre tes appareils.':'Connecte-toi pour retrouver tes personnages sur ton téléphone et ton PC.'}</div>
+    <div class="li" style="margin-top:8px"><span>Base de règles</span><span class="small">${BDD.pret?`${Object.values(BDD.cats).reduce((n,l)=>n+l.length,0)} entrées · ${BDD.maj?new Date(BDD.maj).toLocaleDateString('fr-FR'):''}`:'non téléchargée'}</span></div>
+    ${sbUser?`<div class="row" style="margin-top:6px;justify-content:flex-end"><button class="btn sm" data-act="bddMaj" ${BDD.charge?'disabled':''}>${BDD.charge?'Téléchargement…':'Mettre à jour la base'}</button></div>`:''}`:''}
     <div class="small muted" style="margin-top:6px;${typeof sbUser!=='undefined'&&sbUser?'display:none':''}">${STANDALONE?'Chaque modification est enregistrée automatiquement sur cet appareil (dans le navigateur / l\'application). Pour passer d\'un appareil à l\'autre, utilise Exporter puis Importer plus bas. Pense à exporter de temps en temps : c\'est ta sauvegarde.':'La fiche est enregistrée en ligne automatiquement et se synchronise entre tes appareils. Si tu la partages (bouton Partager de la page), les personnes en lecture seule la voient sans pouvoir la modifier.'}</div>
   </div>
   <div class="card" style="display:none"><h3>Niveau</h3>

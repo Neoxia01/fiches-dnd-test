@@ -68,6 +68,7 @@ app.addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.bind && el.type!=='checkbox' && el.tagName!=='SELECT'){ applyBind(el); save(); }
   else if(el.dataset.mbind && modal && el.type!=='checkbox' && el.tagName!=='SELECT'){ modal[el.dataset.mbind]=el.value; if(el.dataset.mbind==='q') render(); }
+  else if(el.dataset.bq!=null){ biblio.q=el.value; biblio.lim=40; const st=el.selectionStart; render(); const n=document.querySelector('[data-bq]'); if(n){ n.focus(); try{ n.setSelectionRange(st,st); }catch(e){} } }
   else if(el.id==='importBox'){ importText=el.value; }
   else if(el.id==='newItem'){ newItemText=el.value; }
 });

@@ -211,6 +211,7 @@ async function sbStart(onDb){
       if(!ro.exists){ ensureRoster(); await sbDoc('meta/roster').set({ list: roster }); }
     }catch(e){}
     try{ sbRealtime(); }catch(e){}
+    if(typeof bddSync==='function') bddSync().catch(()=>{});
     toast(n ? `Connecté : ${n} personnage(s) de cet appareil envoyé(s) en ligne.` : 'Connecté : synchronisation en ligne active.');
   };
   SB.auth.onAuthStateChange((evt, session) => {

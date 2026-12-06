@@ -7,6 +7,7 @@ ensureRoster();
 fetch('portrait.jpg').then(r=>r.ok?r.blob():null).then(b=>{ if(!b) return; const fr=new FileReader(); fr.onload=()=>{ defaultPortrait=String(fr.result).replace(/^data:[^;]*;/,'data:image/jpeg;'); if(!isTyping()) render(); setAppIcon(); }; fr.readAsDataURL(b); }).catch(()=>{});
 { const st=document.createElement('style'); st.textContent=PRINT_CSS.replace(/(^|\})\s*([^{}@]+)\{/g,(m0,a,b)=>a+' '+b.split(',').map(x=>'.ps '+x.trim()).join(',')+'{'); document.head.appendChild(st); }
 render();
+if(typeof bddChargeCache==='function') bddChargeCache();
 /* Branche un stockage en ligne (celui de Claude ou Supabase) sur l'appli */
 function startCloud(db){
   dbNS=db;

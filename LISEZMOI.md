@@ -42,3 +42,19 @@ Les personnages peuvent être enregistrés en ligne dans une base **Supabase** e
 
 La configuration est dans `js/config.js` (adresse du projet et clé publique, faites pour être visibles dans le code).
 Pour utiliser un autre projet Supabase, il faut y créer la table `documents` (voir la migration du projet de test) et remplacer ces deux valeurs.
+
+## Base de règles (bibliothèque)
+
+Une fois connecté, l'appli télécharge la base de règles D&D 2024 en français
+(sorts, dons, classes, espèces, historiques, objets magiques, équipement…) depuis
+Supabase (table `ref_entries`, lisible seulement par les comptes connectés) et la garde
+sur l'appareil (IndexedDB) : elle reste disponible hors ligne. Elle n'est
+retéléchargée que si sa version (table `ref_meta`) change, ou via
+Carnet → Réglages → « Mettre à jour la base ».
+
+- **Carnet → Bibliothèque** : recherche dans toute la base, filtres par catégorie.
+- **Sorts** : la liste de sorts de la classe du personnage (toutes les classes),
+  avec description complète ; bouton « Toutes les classes » pour les sorts
+  obtenus par un don ou un objet.
+
+Le contenu de la base n'est pas dans ce dépôt (textes sous droits).

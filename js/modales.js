@@ -151,21 +151,23 @@ function renderModal(){
   }
   if(modal.type==='grim'){
     const maxL=slotsAt().length, q=(modal.q||'').toLowerCase().trim(), L=+modal.lvl;
-    const list=CATALOG.filter(c=> q ? (c.name.toLowerCase().includes(q)||c.en.toLowerCase().includes(q)) : c.lvl===L);
+    const k=clsKey(), mine=BDD.pret&&k&&CL()&&CL().cast&&!modal.all, src=BDD.pret?bddSorts().filter(c=>!mine||c.classes.includes(k)):CATALOG, nq=bddNorm(q);
+    const list=src.filter(c=> q ? (bddNorm(c.name).includes(nq)||bddNorm(c.en).includes(nq)) : c.lvl===L);
     const prepCount=S.spells.filter(s=>s.lvl>0&&s.prep&&!s.always).length, cantCount=S.spells.filter(s=>s.lvl===0&&!s.always).length;
     return `<div class="overlay" data-act="modalBg"><div class="modal" style="max-width:640px">
-      <h2>📚 Sorts de Druide</h2>
+      <h2>📚 ${BDD.pret?(mine?'Sorts de '+esc(k):'Tous les sorts'):'Sorts de Druide'}</h2>
+      ${BDD.pret&&k&&CL()&&CL().cast?`<div class="row" style="margin-bottom:6px"><button class="btn sm ${modal.all?'on':''}" data-act="mset" data-arg="all:${modal.all?'':'1'}">${modal.all?'Toutes les classes (dons, objets…)':'Seulement ma classe'}</button></div>`:''}
       <div class="muted small">Préparés : <b class="${prepCount>prepAt()?'over':'ok'}">${prepCount}/${prepAt()}</b> · Sorts mineurs : <b class="${cantCount>cantripMax()?'over':'ok'}">${cantCount}/${cantripMax()}</b> · tu peux préparer jusqu'au niveau ${maxL}. Les sorts toujours préparés ne comptent pas.</div>
       <div class="row" style="margin-top:10px"><input data-mbind="q" type="text" placeholder="Rechercher (français ou anglais)…" value="${esc(modal.q||'')}" style="flex:1"></div>
       ${q?'':`<div class="tabs" style="margin:10px 0 6px">${[0,1,2,3,4,5,6,7,8,9].map(l=>`<button class="${L===l?'act':''}" style="${l>maxL?'opacity:.45':''}" data-act="mset" data-arg="lvl:${l}">${l===0?'Mineurs':'Niv '+l}</button>`).join('')}</div>`}
       ${!q&&L>maxL?`<div class="warnbox">Tu n'as pas encore d'emplacement de niveau ${L} : ces sorts ne peuvent pas être préparés.</div>`:''}
       <div style="max-height:55vh;overflow-y:auto;margin-top:8px">
-      ${list.map(c=>{ const own=S.spells.find(s=>s.name===c.name);
+      ${list.map(c=>{ const own=spellOwned(c);
         return `<div class="spell" style="align-items:center"><div class="main">
           <div class="nm">${esc(c.name)} <span class="muted small" style="font-weight:400">(${esc(c.en)})</span>${c.c?'<span class="tag c">C</span>':''}${c.r?'<span class="tag r">R</span>':''}${c.m?'<span class="tag m">M</span>':''}<span class="tag src">${q?'niv '+c.lvl+' · ':''}${esc(c.sc)}</span></div>
-          ${c.eff?`<div class="eff">${esc(c.eff)}</div>`:'<div class="eff muted">Description : voir le Manuel des joueurs (modifiable une fois ajouté).</div>'}
+          ${c.desc?`<div class="meta">${esc(c.cast)} · ${esc(c.range)} · ${esc(c.dur)}</div>${effHTML(c.eff)}`:c.eff?`<div class="eff">${esc(c.eff)}</div>`:'<div class="eff muted">Description : voir le Manuel des joueurs (modifiable une fois ajouté).</div>'}
         </div>
-        ${own?(own.always?'<span class="tag src">toujours préparé</span>':`<button class="btn sm danger" data-act="grimDel" data-arg="${esc(c.name)}">Retirer</button>`)
+        ${own?(own.always?'<span class="tag src">toujours préparé</span>':`<button class="btn sm danger" data-act="grimDel" data-arg="${esc(own.name)}">Retirer</button>`)
           :`<button class="btn sm" data-act="grimAdd" data-arg="${esc(c.name)}" ${c.lvl>maxL?'disabled':''}>+ Ajouter</button>`}
         </div>`; }).join('')||'<div class="muted">Aucun sort trouvé.</div>'}
       </div>
