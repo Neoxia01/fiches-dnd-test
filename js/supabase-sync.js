@@ -180,6 +180,8 @@ async function sbStart(onDb){
     sbRealtime();
     const n = await sbUploadLocal();
     onDb(sbDb);
+    /* La fiche ouverte n'existe pas encore en ligne : on l'envoie tout de suite (rien n'est écrasé) */
+    try{ const cur = await sbDoc(sheetPath(curId)).get(); if(!cur.exists) save(); }catch(e){}
     toast(n ? `Connecté : ${n} personnage(s) de cet appareil envoyé(s) en ligne.` : 'Connecté : synchronisation en ligne active.');
   };
   SB.auth.onAuthStateChange((evt, session) => {
