@@ -197,17 +197,27 @@ async function sbStart(onDb){
     sbUser = user; started = true;
     closeAuth();
     try{ localStorage.removeItem(AUTH_SKIP_KEY); }catch(e){}
-    sbRealtime();
-    const n = await sbUploadLocal();
+    render();                                   // l'écran affiche tout de suite le compte connecté
+    let n = 0;
+    try{ n = await sbUploadLocal(); }catch(e){}
     onDb(sbDb);
-    /* La fiche ouverte n'existe pas encore en ligne : on l'envoie tout de suite (rien n'est écrasé) */
-    try{ const cur = await sbDoc(sheetPath(curId)).get(); if(!cur.exists) save(); }catch(e){}
     render();
+    /* La fiche ouverte n'existe pas encore en ligne : on l'envoie tout de suite (rien n'est écrasé),
+       et la liste des personnages du compte est créée si elle n'existe pas encore. */
+    try{
+      const cur = await sbDoc(sheetPath(curId)).get();
+      if(!cur.exists) save();
+      const ro = await sbDoc('meta/roster').get();
+      if(!ro.exists){ ensureRoster(); await sbDoc('meta/roster').set({ list: roster }); }
+    }catch(e){}
+    try{ sbRealtime(); }catch(e){}
     toast(n ? `Connecté : ${n} personnage(s) de cet appareil envoyé(s) en ligne.` : 'Connecté : synchronisation en ligne active.');
   };
   SB.auth.onAuthStateChange((evt, session) => {
     if(evt === 'PASSWORD_RECOVERY'){ setTimeout(askNewPassword, 0); return; }
-    if(session && session.user) go(session.user);
+    /* Recommandation Supabase : ne pas appeler d'autres fonctions Supabase pendant cet événement,
+       sinon elles peuvent rester bloquées. On reporte donc le démarrage juste après. */
+    if(session && session.user){ const u = session.user; setTimeout(() => { go(u).catch(() => {}); }, 0); }
     else if(evt === 'SIGNED_OUT' && started){
       started = false; sbUser = null; dbNS = null; ref = null; rosterRef = null;
       if(sbChannel){ SB.removeChannel(sbChannel); sbChannel = null; }
