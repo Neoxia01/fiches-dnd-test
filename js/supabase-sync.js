@@ -5,7 +5,7 @@
 const SB = (typeof supabase !== 'undefined' && typeof SUPABASE_URL === 'string' && SUPABASE_URL)
   ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
-let sbUser = null, sbChannel = null;
+let sbUser = null, sbChannel = null, logoutArmed = false;
 const sbListeners = new Map();   // chemin → Set de fonctions
 
 function sbSnap(body, pending){ return { exists: body != null, data: () => body, metadata: { hasPendingWrites: !!pending } }; }
@@ -161,12 +161,32 @@ document.addEventListener('click', async ev => {
     else if(k === 'signup' || k === 'login' || k === 'account') openAuth(k);
     else if(k === 'reset') authReset();
     else if(k === 'skip'){ try{ localStorage.setItem(AUTH_SKIP_KEY, '1'); }catch(e){} closeAuth(); toast('Mode local : tes personnages restent sur cet appareil. Pour te connecter plus tard : Carnet → Réglages → Compte.'); }
-    else if(k === 'logout'){ await SB.auth.signOut(); closeAuth(); }
+    else if(k === 'logout'){
+      /* Deux clics pour éviter une déconnexion par erreur (le bouton du panneau Compte déconnecte directement) */
+      if(!a.closest('#auth') && !logoutArmed){ logoutArmed = true; render(); setTimeout(() => { if(logoutArmed){ logoutArmed = false; render(); } }, 4000); return; }
+      logoutArmed = false; await sbLogout();
+    }
     return;
   }
   if(SB && ev.target.closest && ev.target.closest('.sync')) openAuth(sbUser ? 'account' : 'login');
 });
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && document.getElementById('auth')) closeAuth(); });
+
+/* Déconnexion : enregistre ce qui est en attente, puis efface de l'appareil les fiches du compte
+   (elles restent en ligne) pour qu'une autre personne connectée ici ne les récupère pas. */
+async function sbLogout(){
+  closeAuth();
+  try{ clearTimeout(saveT); if(dirty || saving) await flush(); }catch(e){}
+  try{ await SB.auth.signOut(); }catch(e){}
+  try{
+    const keys = []; for(let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+    keys.filter(k => /^(roster|cur-char|antwan-sheet|antwan-portrait|sheet-|portrait-)/.test(k)).forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem(AUTH_SKIP_KEY);
+    sessionStorage.setItem('after-logout', '1');
+  }catch(e){}
+  location.reload();
+}
+try{ if(sessionStorage.getItem('after-logout')){ sessionStorage.removeItem('after-logout'); setTimeout(() => toast('Déconnecté. Tes personnages restent dans ton compte en ligne.'), 300); } }catch(e){}
 
 /* Démarre la synchronisation après connexion (appelé par demarrage.js) */
 async function sbStart(onDb){
@@ -182,6 +202,7 @@ async function sbStart(onDb){
     onDb(sbDb);
     /* La fiche ouverte n'existe pas encore en ligne : on l'envoie tout de suite (rien n'est écrasé) */
     try{ const cur = await sbDoc(sheetPath(curId)).get(); if(!cur.exists) save(); }catch(e){}
+    render();
     toast(n ? `Connecté : ${n} personnage(s) de cet appareil envoyé(s) en ligne.` : 'Connecté : synchronisation en ligne active.');
   };
   SB.auth.onAuthStateChange((evt, session) => {

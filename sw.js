@@ -1,4 +1,4 @@
-const CACHE = 'fiches-dnd-v4';
+const CACHE = 'fiches-dnd-v5';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/sorts-druide.js', 'js/classes.js', 'js/regles-druide.js', 'js/personnage-defaut.js', 'js/etat.js', 'js/outils.js', 'js/sauvegarde.js', 'js/rendu.js', 'js/modales.js', 'js/actions.js', 'js/evenements.js', 'js/vendor/supabase.js', 'js/config.js', 'js/supabase-sync.js', 'js/demarrage.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'portrait.jpg', 'antwan.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

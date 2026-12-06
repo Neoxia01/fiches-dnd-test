@@ -718,7 +718,8 @@ function tNotes(){
 function tOpts(){
   return `<div class="card"><h3>Sauvegarde</h3>
     <div class="li"><span>État</span><span class="sync ${STANDALONE&&status==='offline'?'online':status}"><i></i> ${statusText()}</span></div>
-    ${typeof SB!=='undefined'&&SB?`<div class="li"><span>Compte</span><button class="btn sm ${sbUser?'':'pri'}" data-auth="${sbUser?'account':'login'}">${sbUser?'👤 '+esc(sbUser.email||'Mon compte'):'Se connecter / créer un compte'}</button></div>
+    ${typeof SB!=='undefined'&&SB?(sbUser?`<div class="li"><span>Compte</span><span>👤 ${esc(sbUser.email||'Mon compte')}</span></div>
+    <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn sm danger" data-auth="logout">${logoutArmed?'Confirmer la déconnexion ?':'Se déconnecter'}</button></div>`:`<div class="li"><span>Compte</span><button class="btn sm pri" data-auth="login">Se connecter / créer un compte</button></div>`)+`
     <div class="small muted" style="margin-top:6px">${sbUser?'Tes personnages sont enregistrés en ligne et synchronisés entre tes appareils.':'Connecte-toi pour retrouver tes personnages sur ton téléphone et ton PC.'}</div>`:''}
     <div class="small muted" style="margin-top:6px">${STANDALONE?'Chaque modification est enregistrée automatiquement sur cet appareil (dans le navigateur / l\'application). Pour passer d\'un appareil à l\'autre, utilise Exporter puis Importer plus bas. Pense à exporter de temps en temps : c\'est ta sauvegarde.':'La fiche est enregistrée en ligne automatiquement et se synchronise entre tes appareils. Si tu la partages (bouton Partager de la page), les personnes en lecture seule la voient sans pouvoir la modifier.'}</div>
   </div>
